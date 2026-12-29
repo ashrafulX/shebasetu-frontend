@@ -25,6 +25,13 @@ export function formatTime(time) {
   return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`
 }
 
+/** Minutes from now until a time of today at the hospital. Less than 0 when it has passed. */
+export function minutesUntil(time, now = new Date()) {
+  const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: ZONE }).format(now)
+  const count = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5))
+  return count(time) - count(clock)
+}
+
 export const formatDateTime = (value) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: ZONE })
     .format(new Date(value))

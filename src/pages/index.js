@@ -1,5 +1,7 @@
+import { isLive } from '../components/LiveSerial'
 import { thisMonth } from '../components/Period'
 import { today } from '../lib/format'
+import { NEWEST } from '../lib/notifications'
 import { RARELY_CHANGES } from '../lib/useApi'
 import Appointment from './Appointment'
 import Appointments from './Appointments'
@@ -40,14 +42,19 @@ const list = (path, query = '') => `${path}?${query && `${query}&`}page=1`
 const BRANCHES = { path: '/branches/', maxAge: RARELY_CHANGES }
 const ALL_BRANCHES = { path: '/branches/', all: true, maxAge: RARELY_CHANGES }
 
+const liveNeed = (items) => {
+  const now = items.find((a) => isLive(a, today()))
+  return now && `/appointments/${now.id}/live/`
+}
+
 const HOME_NEEDS = {
-  PATIENT: () => ['/appointments/'],
+  PATIENT: () => [{ path: '/appointments/', then: (d) => liveNeed(d.results) }],
   DOCTOR: () => ['/queues/'],
   STAFF: () => ['/queues/', '/appointments/?status=NEEDS_RESCHEDULE'],
   LAB_TECH: () => ['/test-items/summary/'],
   PATHOLOGIST: () => ['/test-items/summary/'],
   ACCOUNTANT: () => [`/invoices/report/?start_date=${today()}&end_date=${today()}`],
-  ADMIN: () => [`/analytics/?start=${today()}&end=${today()}`],
+  ADMIN: () => [`/analytics/?start=${today()}&end=${today()}`, '/queues/'],
 }
 
 const doctorsNeeds = ({ search }) => [list('/doctors/', `${new URLSearchParams({ is_active: 'true', ...Object.fromEntries(search) })}`), BRANCHES]
@@ -59,33 +66,33 @@ const doctorsNeeds = ({ search }) => [list('/doctors/', `${new URLSearchParams({
  * open = guests may read it too. Guest = guests see this other page there.
  */
 export const PAGES = [
-  { path: '/', label: 'Home', Page: Home, Guest: Welcome, needs: (x) => (x.user ? HOME_NEEDS[x.user.role]() : doctorsNeeds(x)) },
-  { path: '/doctors', label: 'Doctors', Page: Doctors, roles: PATIENT, open: true, needs: doctorsNeeds },
+  { path: '/', icon: 'home', label: 'Home', Page: Home, Guest: Welcome, needs: (x) => (x.user ? HOME_NEEDS[x.user.role]() : doctorsNeeds(x)) },
+  { path: '/doctors', icon: 'doctor', label: 'Doctors', Page: Doctors, roles: PATIENT, open: true, needs: doctorsNeeds },
   { path: '/doctors/:id', Page: Book, roles: PATIENT, open: true, needs: ({ id, user }) => [`/doctors/${id}/`, ...(user ? ['/patients/'] : [])] },
-  { path: '/appointments', label: 'Appointments', Page: Appointments, roles: [...PATIENT, ...DESK], needs: ({ user, search }) => [user.role === 'PATIENT' ? list('/appointments/') : `/appointments/?${search}&page=1`] },
+  { path: '/appointments', icon: 'calendar', label: 'Appointments', Page: Appointments, roles: [...PATIENT, ...DESK], needs: ({ user, search }) => [user.role === 'PATIENT' ? list('/appointments/') : `/appointments/?${search}&page=1`] },
   { path: '/appointments/:id', Page: Appointment, roles: [...PATIENT, ...DESK], needs: ({ id }) => [`/appointments/${id}/`] },
   { path: '/appointments/:id/reschedule', Page: Reschedule, roles: [...PATIENT, ...DESK], needs: ({ id }) => [{ path: `/appointments/${id}/`, then: (a) => `/doctors/${a.doctor}/` }] },
   { path: '/queue/:id', Page: Queue, roles: [...DESK, ...DOCTOR], needs: ({ id }) => [`/queues/${id}/`] },
   { path: '/visit/:id', Page: Visit, roles: DOCTOR, needs: ({ id }) => [visitNeeds(id)] },
-  { path: '/patients', label: 'Patients', Page: Patients, roles: [...DESK, ...DOCTOR], needs: () => [list('/patients/', 'search=')] },
+  { path: '/patients', icon: 'people', label: 'Patients', Page: Patients, roles: [...DESK, ...DOCTOR], needs: () => [list('/patients/', 'search=')] },
   { path: '/patients/new', Page: NewPatient, roles: DESK },
   { path: '/patients/:id', Page: Patient, roles: [...DESK, ...DOCTOR], needs: ({ id }) => [`/patients/${id}/history/`, list('/test-orders/', `patient=${id}`)] },
   { path: '/patients/:id/book', Page: DeskBook, roles: DESK, needs: ({ id }) => [`/patients/${id}/`] },
-  { path: '/leave', label: 'My leave', Page: Leave, roles: DOCTOR, needs: () => [list('/leaves/')] },
-  { path: '/lab', label: 'Lab work', Page: Lab, roles: LAB, needs: ({ user, search }) => [list('/test-items/', labQuery(user, search))] },
+  { path: '/leave', icon: 'leave', label: 'My leave', Page: Leave, roles: DOCTOR, needs: () => [list('/leaves/')] },
+  { path: '/lab', icon: 'lab', label: 'Lab work', Page: Lab, roles: LAB, needs: ({ user, search }) => [list('/test-items/', labQuery(user, search))] },
   { path: '/lab/:id', Page: LabItem, roles: LAB, needs: ({ id }) => [`/test-items/${id}/`] },
-  { path: '/bills', label: 'Bills', Page: Bills, roles: ['STAFF', ...FINANCE], needs: ({ search }) => [`/invoices/?${search}&page=1`] },
+  { path: '/bills', icon: 'bill', label: 'Bills', Page: Bills, roles: ['STAFF', ...FINANCE], needs: ({ search }) => [`/invoices/?${search}&page=1`] },
   { path: '/bills/:id', Page: Bill, roles: ['STAFF', ...FINANCE], needs: ({ id }) => [`/invoices/${id}/`] },
   { path: '/payments', Page: Payments, roles: FINANCE, needs: () => [list('/transactions/', 'type=&method=')] },
-  { path: '/money', label: 'Money report', Page: FinanceReport, roles: ['ACCOUNTANT'], needs: () => [`/invoices/report/?start_date=${thisMonth().from}&end_date=${today()}`, ALL_BRANCHES] },
-  { path: '/management', label: 'Report', Page: Management, roles: ADMIN, needs: () => [`/analytics/?start=${thisMonth().from}&end=${today()}`, ALL_BRANCHES] },
-  { path: '/manage/doctors', label: 'Doctor times', Page: ManageDoctors, roles: ADMIN, needs: () => [list('/doctors/')] },
+  { path: '/money', icon: 'chart', label: 'Money report', Page: FinanceReport, roles: ['ACCOUNTANT'], needs: () => [`/invoices/report/?start_date=${thisMonth().from}&end_date=${today()}`, ALL_BRANCHES] },
+  { path: '/management', icon: 'chart', label: 'Report', Page: Management, roles: ADMIN, needs: () => [`/analytics/?start=${thisMonth().from}&end=${today()}`, ALL_BRANCHES] },
+  { path: '/manage/doctors', icon: 'doctor', label: 'Doctor times', Page: ManageDoctors, roles: ADMIN, needs: () => [list('/doctors/')] },
   { path: '/manage/doctors/:id', Page: ManageDoctor, roles: ADMIN, needs: ({ id }) => [`/doctors/${id}/`] },
-  { path: '/manage/tests', label: 'Tests', Page: ManageTests, roles: ADMIN, needs: ({ search }) => [list('/tests/', `search=${encodeURIComponent(search.get('search') || '')}`)] },
+  { path: '/manage/tests', icon: 'report', label: 'Tests', Page: ManageTests, roles: ADMIN, needs: ({ search }) => [list('/tests/', `search=${encodeURIComponent(search.get('search') || '')}`)] },
   { path: '/manage/tests/new', Page: ManageTest, roles: ADMIN },
   { path: '/manage/tests/:id', Page: ManageTest, roles: ADMIN, needs: ({ id }) => [`/tests/${id}/`] },
-  { path: '/reports', label: 'Reports', Page: Reports, roles: PATIENT, needs: () => [list('/test-orders/')] },
+  { path: '/reports', icon: 'report', label: 'Reports', Page: Reports, roles: PATIENT, needs: () => [list('/test-orders/')] },
   { path: '/reports/:id', Page: Report, roles: [...PATIENT, ...DESK, ...DOCTOR], needs: ({ id }) => [`/reports/${id}/`] },
-  { path: '/notifications', label: 'Notifications', Page: Notifications, needs: () => [list('/notifications/')] },
-  { path: '/profile', label: 'Account', Page: Profile, needs: ({ user }) => (user.role === 'PATIENT' ? ['/patients/'] : []) },
+  { path: '/notifications', Page: Notifications, needs: () => [NEWEST] },
+  { path: '/profile', icon: 'person', label: 'Account', Page: Profile, needs: ({ user }) => (user.role === 'PATIENT' ? ['/patients/'] : []) },
 ]

@@ -168,11 +168,17 @@ export function Card({ title, action, children }) {
   )
 }
 
-export const Loading = () => (
-  <p role="status" className="py-10 text-center text-gray-600">
-    Loading…
-  </p>
+/** Grey shapes in the place of what is on its way. */
+export const Skeleton = ({ rows = 3 }) => (
+  <div role="status" className="animate-pulse space-y-3">
+    <span className="sr-only">Loading</span>
+    {Array.from({ length: rows }, (_, i) => (
+      <div key={i} className="h-20 rounded-xl bg-gray-200" />
+    ))}
+  </div>
 )
+
+export const Loading = Skeleton
 
 /** Loading, error and result of a useApi() request in one place. */
 export function Loaded({ request, children }) {

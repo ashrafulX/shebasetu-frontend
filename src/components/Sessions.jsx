@@ -4,11 +4,16 @@ import { usePrefetch } from '../lib/prefetch'
 import { useApi } from '../lib/useApi'
 import { Empty, Facts, LinkButton, Loaded } from './ui'
 
-/** Today's chamber sessions: a doctor sees their own, the front desk those of its branch. */
-export default function Sessions() {
+/** Today's queues, and which of them are this person's: a doctor's own, or those of the front desk's branch. */
+export function useSessions() {
   const { user } = useAuth()
   const request = useApi('/queues/', { every: 20000, keep: true })
   const mine = (q) => (user.role === 'DOCTOR' ? q.doctor_id === user.doctor_id : !user.branch || !q.branch_id || q.branch_id === user.branch)
+  return { request, mine }
+}
+
+export default function Sessions() {
+  const { request, mine } = useSessions()
   usePrefetch((request.data || []).filter(mine).map((q) => `/queues/${q.id}/`))
   return (
     <section>

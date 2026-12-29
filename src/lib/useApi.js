@@ -35,7 +35,8 @@ export async function prefetch(need) {
   const key = keyOf(path, all)
   if (!isFresh(key, maxAge)) await ask(key, path, all)
   const { data } = read(key)
-  if (then && data) await prefetch(then(data))
+  const next = then && data && then(data)
+  if (next) await prefetch(next)
 }
 
 /**

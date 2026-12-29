@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { isDesk } from '../auth/roles'
 import { AppointmentSummary } from '../components/AppointmentCard'
 import ConsultationNotes from '../components/ConsultationNotes'
+import LiveSerial, { isLive } from '../components/LiveSerial'
 import { BackLink, Button, Card, LinkButton, Loaded, Message } from '../components/ui'
 import { api } from '../lib/api'
-import { formatTime, today } from '../lib/format'
+import { today } from '../lib/format'
 import { useAction } from '../lib/useAction'
 import { useApi } from '../lib/useApi'
 
@@ -35,7 +36,7 @@ export default function Appointment() {
               )}
               <Actions appointment={a} desk={desk} onChange={request.reload} />
             </Card>
-            {!desk && a.date === today() && ['BOOKED', 'CHECKED_IN', 'IN_CONSULTATION'].includes(a.status) && (
+            {!desk && isLive(a, today()) && (
               <LiveSerial id={a.id} status={a.status} onStatusChange={request.reload} />
             )}
             {!desk && a.status === 'COMPLETED' && <Prescription appointment={a} />}
@@ -84,47 +85,6 @@ function Actions({ appointment, desk, onChange }) {
       )}
     </div>
   )
-}
-
-/** Asks for the queue every 15 seconds while the page is on screen. */
-function LiveSerial({ id, status, onStatusChange }) {
-  const { data: live, error, stale } = useApi(`/appointments/${id}/live/`, { every: 15000 })
-  useEffect(() => {
-    if (live && live.status !== status) onStatusChange()
-  }, [live, status, onStatusChange])
-
-  return (
-    <Card title="Live serial">
-      {live && (
-        <div aria-live="polite">
-          <dl className="grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-md bg-gray-100 p-4">
-              <dt>Now with the doctor</dt>
-              <dd className="text-4xl font-bold">{live.now_serving ?? '—'}</dd>
-            </div>
-            <div className="rounded-md bg-teal-50 p-4">
-              <dt>Your serial</dt>
-              <dd className="text-4xl font-bold text-teal-700">{live.my_serial}</dd>
-            </div>
-          </dl>
-          <p className="mt-4 text-lg font-medium">{explain(live)}</p>
-          {live.estimated_time && live.status !== 'IN_CONSULTATION' && (
-            <p>
-              Your turn is around <strong>{formatTime(live.estimated_time)}</strong>. This can change.
-            </p>
-          )}
-        </div>
-      )}
-      {error || stale ? <Message>Cannot update the serial now. We keep trying.</Message> : <p className="mt-3 text-sm text-gray-600">Updates by itself. You do not need to refresh.</p>}
-    </Card>
-  )
-}
-
-function explain({ status, ahead, room }) {
-  if (status === 'IN_CONSULTATION') return `It is your turn. Please go to room ${room}.`
-  const wait = ahead === 0 ? 'You are next.' : ahead > 0 ? `${ahead} ${ahead === 1 ? 'person is' : 'people are'} before you.` : ''
-  if (status === 'BOOKED') return `${wait} When you arrive, please tell the front desk.`.trim()
-  return wait || 'Please wait. We will call you.'
 }
 
 function Prescription({ appointment }) {

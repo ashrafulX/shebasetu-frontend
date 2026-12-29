@@ -53,6 +53,15 @@ export function put(key, data, at) {
   entry.listeners.forEach((listener) => listener())
 }
 
+/** Changes what is on screen before the server has answered. */
+export function change(start, update) {
+  for (const [key, entry] of entries) {
+    if (!key.startsWith(start) || !entry.state.data) continue
+    entry.state = { ...entry.state, data: update(entry.state.data) }
+    entry.listeners.forEach((listener) => listener())
+  }
+}
+
 export const isFresh = (key, maxAge) => {
   const entry = entries.get(key)
   return Boolean(entry?.state.data && !entry.expired && !entry.state.stale && Date.now() - entry.state.at < maxAge)

@@ -1,18 +1,16 @@
 import { useState } from 'react'
 import PagedList from '../components/PagedList'
 import { Button, Message } from '../components/ui'
-import { api } from '../lib/api'
-import { refresh } from '../lib/cache'
 import { formatDateTime } from '../lib/format'
+import { markRead, MY_NOTIFICATIONS } from '../lib/notifications'
 
 export default function Notifications() {
   const [error, setError] = useState(null)
 
-  async function markRead(path) {
+  async function read(id) {
     setError(null)
     try {
-      await api(path, { method: 'POST' })
-      refresh('/notifications/') // this list and the number in the menu
+      await markRead(id)
     } catch (problem) {
       setError(problem.message)
     }
@@ -22,14 +20,14 @@ export default function Notifications() {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
-        <Button kind="plain" onClick={() => markRead('/notifications/read_all/')}>
+        <Button kind="plain" onClick={() => read()}>
           Mark all as read
         </Button>
       </div>
       <div className="mb-3 empty:hidden">
         <Message>{error}</Message>
       </div>
-      <PagedList path="/notifications/" empty="You have no notifications.">
+      <PagedList path={MY_NOTIFICATIONS} empty="You have no notifications.">
         {(item) => (
           <li key={item.id} className={`rounded-lg border bg-white p-4 ${item.read_at ? 'border-gray-200' : 'border-teal-700'}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -43,7 +41,7 @@ export default function Notifications() {
             {!item.read_at && (
               <button
                 type="button"
-                onClick={() => markRead(`/notifications/${item.id}/read/`)}
+                onClick={() => read(item.id)}
                 className="mt-2 font-medium text-teal-700 underline"
               >
                 Mark as read

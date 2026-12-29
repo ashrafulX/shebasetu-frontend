@@ -45,14 +45,15 @@ export function usePrefetch(needs) {
   }, [names])
 }
 
-/** Gets the menu pages ready one by one, after the open page has had its turn. */
+/** Gets the menu pages ready one by one, after the open page has had its turn. On Home also what its boxes and buttons open. */
 export function usePrefetchMenu(pages, user, pathname) {
   useEffect(() => {
     let current = true
     const timer = setTimeout(async () => {
-      for (const page of pages) {
-        if (!page.label) continue
-        for (const need of needsOf(pages, user, page.path)) {
+      const menu = pages.filter((page) => page.label).map((page) => page.path)
+      const onHome = () => (pathname === '/' ? [...document.querySelectorAll('#content a[href^="/"]')].map((a) => a.getAttribute('href')) : [])
+      for (const addresses of [() => menu, onHome]) {
+        for (const need of addresses().flatMap((address) => needsOf(pages, user, address))) {
           if (!current || document.hidden) return
           if (!hasAnswer(need)) await prefetch(need)
         }
