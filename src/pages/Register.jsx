@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import GuestPage from '../components/GuestPage'
 import { Button, Field, Message } from '../components/ui'
@@ -9,18 +9,19 @@ const EMPTY = { first_name: '', last_name: '', phone_number: '', email: '', pass
 export default function Register() {
   const { login, register } = useAuth()
   const navigate = useNavigate()
+  const from = useLocation().state?.from
   const form = useForm(EMPTY, async (values) => {
     const email = values.email.trim()
     await register({ ...values, email })
     try {
       await login(email, values.password)
     } catch {
-      navigate('/login', { state: { created: true, email } })
+      navigate('/login', { state: { created: true, email, from } })
     }
   })
 
   return (
-    <GuestPage title="Create a patient account">
+    <GuestPage title="Create a patient account" note="With an account you can book, follow your serial and read your reports.">
       <form onSubmit={form.onSubmit} className="space-y-4">
         <Message>{form.message}</Message>
         <Field label="First name" autoComplete="given-name" required maxLength={150} {...form.field('first_name')} />
@@ -34,7 +35,7 @@ export default function Register() {
       </form>
       <p className="mt-4 border-t border-gray-200 pt-4">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-teal-700 underline">
+        <Link to="/login" state={{ from }} className="font-medium text-teal-700 underline">
           Sign in
         </Link>
       </p>

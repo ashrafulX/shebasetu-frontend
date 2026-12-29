@@ -17,14 +17,14 @@ export default function Appointment() {
   const { state } = useLocation()
   const { user } = useAuth()
   const desk = isDesk(user)
-  const request = useApi(`/appointments/${id}/`)
+  const request = useApi(`/appointments/${id}/`, { keep: true })
   return (
     <>
       <BackLink to="/appointments">All appointments</BackLink>
       <Loaded request={request}>
         {(a) => (
           <div className="space-y-5">
-            <h1 className="text-2xl font-semibold">Appointment</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Appointment</h1>
             {a.status === 'BOOKED' && <Message kind="success">{DONE[state?.done]?.replace('Your', desk ? 'The' : 'Your')}</Message>}
             <Card>
               <AppointmentSummary item={a} showPatient={desk} />
@@ -88,32 +88,10 @@ function Actions({ appointment, desk, onChange }) {
 
 /** Asks for the queue every 15 seconds while the page is on screen. */
 function LiveSerial({ id, status, onStatusChange }) {
-  const [live, setLive] = useState(null)
-  const [failed, setFailed] = useState(false)
-
+  const { data: live, error, stale } = useApi(`/appointments/${id}/live/`, { every: 15000 })
   useEffect(() => {
-    let current = true
-    const check = async () => {
-      if (document.hidden) return
-      try {
-        const data = await api(`/appointments/${id}/live/`)
-        if (!current) return
-        setLive(data)
-        setFailed(false)
-        if (data.status !== status) onStatusChange()
-      } catch {
-        if (current) setFailed(true)
-      }
-    }
-    check()
-    const timer = setInterval(check, 15000)
-    document.addEventListener('visibilitychange', check)
-    return () => {
-      current = false
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', check)
-    }
-  }, [id, status, onStatusChange])
+    if (live && live.status !== status) onStatusChange()
+  }, [live, status, onStatusChange])
 
   return (
     <Card title="Live serial">
@@ -137,7 +115,7 @@ function LiveSerial({ id, status, onStatusChange }) {
           )}
         </div>
       )}
-      {failed ? <Message>Cannot update the serial now. We keep trying.</Message> : <p className="mt-3 text-sm text-gray-600">Updates by itself. You do not need to refresh.</p>}
+      {error || stale ? <Message>Cannot update the serial now. We keep trying.</Message> : <p className="mt-3 text-sm text-gray-600">Updates by itself. You do not need to refresh.</p>}
     </Card>
   )
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api } from '../lib/api'
 import { formatMoney } from '../lib/format'
 import { useAction } from '../lib/useAction'
-import { useApi } from '../lib/useApi'
+import { RARELY_CHANGES, useApi } from '../lib/useApi'
 import { Button, Empty, Field, Loaded, Message } from './ui'
 
 /** Tick tests from the list and order them for one patient. The bill is made by the backend. */
@@ -33,7 +33,7 @@ export default function OrderTests({ patientId, branchId, onDone }) {
 }
 
 function Picker({ patientId, branchId, onClose, onDone }) {
-  const tests = useApi('/tests/', { all: true })
+  const tests = useApi('/tests/', { all: true, maxAge: RARELY_CHANGES })
   const [chosen, setChosen] = useState([])
   const [text, setText] = useState('')
   const action = useAction()
@@ -46,7 +46,7 @@ function Picker({ patientId, branchId, onClose, onDone }) {
         const shown = list.filter((t) => chosen.includes(t.id) || `${t.name} ${t.code} ${t.category}`.toLowerCase().includes(wanted))
         const total = list.filter((t) => chosen.includes(t.id)).reduce((sum, t) => sum + Number(t.price), 0)
         return (
-          <div className="space-y-3 rounded-md border border-gray-300 p-4">
+          <div className="space-y-3 rounded-lg border border-gray-300 p-4">
             <Field label="Find a test" type="search" value={text} onChange={(e) => setText(e.target.value)} />
             {shown.length ? (
               <ul className="max-h-72 divide-y divide-gray-200 overflow-y-auto">

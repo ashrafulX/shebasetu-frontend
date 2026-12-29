@@ -12,7 +12,7 @@ const EMPTY = { start_date: '', end_date: '', start_time: '', end_time: '', reas
 export default function Leave() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">My leave</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight">My leave</h1>
       <LeaveManager />
     </>
   )
@@ -105,7 +105,7 @@ function LeaveRow({ leave, onDone }) {
   const action = useAction()
   const over = leave.end_date < today()
   return (
-    <li className="space-y-2 rounded-lg border border-gray-200 bg-white p-4">
+    <li className="space-y-2 rounded-xl border border-gray-200 bg-white shadow-xs p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold">

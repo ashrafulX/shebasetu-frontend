@@ -1,14 +1,20 @@
+import { useEffect } from 'react'
 import { formatDay, formatTime } from '../lib/format'
 import { sittingDates } from '../lib/schedule'
-import { useApi } from '../lib/useApi'
+import { prefetch, useApi } from '../lib/useApi'
 import { Empty, Loaded } from './ui'
 
 const choice = (on) =>
-  `min-h-11 rounded-md border px-2 py-2 font-medium ${on ? 'border-teal-700 bg-teal-700 text-white' : 'border-gray-400 bg-white hover:bg-gray-100'}`
+  `min-h-11 rounded-lg border px-2 py-2 font-medium ${on ? 'border-teal-700 bg-teal-700 text-white' : 'border-gray-400 bg-white hover:bg-gray-100'}`
 
 /** Choose a day, then a free time. `value` is { date, schedule, start_time }. */
 export default function SlotPicker({ doctor, value, onChange, turn }) {
   const dates = sittingDates(doctor.schedules)
+  const slots = (date) => `/doctors/${doctor.id}/slots/?date=${date}`
+  const soon = dates.slice(0, 4).map(slots).join(' ')
+  useEffect(() => {
+    if (soon) soon.split(' ').forEach((path) => prefetch(path))
+  }, [soon])
   if (!dates.length) return <Empty>This doctor has no chamber days at the moment. Please choose another doctor.</Empty>
   return (
     <div className="space-y-5">
@@ -16,7 +22,7 @@ export default function SlotPicker({ doctor, value, onChange, turn }) {
         <legend className="mb-2 font-semibold">1. Choose a day</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {dates.map((date) => (
-            <button key={date} type="button" aria-pressed={value.date === date} className={choice(value.date === date)} onClick={() => onChange({ date })}>
+            <button key={date} type="button" aria-pressed={value.date === date} className={choice(value.date === date)} onPointerEnter={() => prefetch(slots(date))} onClick={() => onChange({ date })}>
               {formatDay(date)}
             </button>
           ))}
@@ -28,7 +34,7 @@ export default function SlotPicker({ doctor, value, onChange, turn }) {
 }
 
 function Times({ doctor, value, onChange }) {
-  const request = useApi(`/doctors/${doctor.id}/slots/?date=${value.date}`)
+  const request = useApi(`/doctors/${doctor.id}/slots/?date=${value.date}`, { maxAge: 10000, keep: true })
   return (
     <fieldset>
       <legend className="mb-2 font-semibold">2. Choose a time</legend>

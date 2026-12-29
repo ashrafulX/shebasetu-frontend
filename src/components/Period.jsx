@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { today } from '../lib/format'
-import { useApi } from '../lib/useApi'
+import { RARELY_CHANGES, useApi } from '../lib/useApi'
 import { Button, Field, Select } from './ui'
 
 /** This month until today, all branches. */
@@ -9,7 +9,7 @@ export const thisMonth = () => ({ from: `${today().slice(0, 8)}01`, to: today(),
 /** Which days and which branch a report is about. */
 export default function Period({ value, onChange, chooseBranch = true }) {
   const [draft, setDraft] = useState(value)
-  const branches = useApi('/branches/', { all: true })
+  const branches = useApi('/branches/', { all: true, maxAge: RARELY_CHANGES })
   const set = (name) => (event) => setDraft((d) => ({ ...d, [name]: event.target.value }))
   return (
     <form

@@ -1,4 +1,5 @@
 import { API_URL } from '../services'
+import { expireAll, forgetAll } from './cache'
 
 const STORAGE_KEY = 'sebasetu.tokens'
 
@@ -26,6 +27,7 @@ export const tokens = {
   },
   clear() {
     localStorage.removeItem(STORAGE_KEY)
+    forgetAll()
   },
 }
 
@@ -103,6 +105,15 @@ function renew(usedAccess) {
 
 /** Calls the API as the signed-in user and renews an expired token once. */
 export async function api(path, options) {
+  try {
+    return await callAsUser(path, options)
+  } finally {
+    // Also after an error: it often means that somebody else changed something.
+    if (options?.method) expireAll()
+  }
+}
+
+async function callAsUser(path, options) {
   const access = tokens.get()?.access
   try {
     return await send(path, options, access)
@@ -135,6 +146,7 @@ export const publicApi = (path, options) => send(path, options)
 export async function signIn(email, password) {
   try {
     tokens.set(await publicApi('/auth/jwt/create/', { method: 'POST', body: { email, password } }))
+    forgetAll()
   } catch (error) {
     if (error.status === 401) error.message = 'Email or password is not correct.'
     throw error

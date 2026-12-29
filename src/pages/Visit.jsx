@@ -11,6 +11,9 @@ import { useApi } from '../lib/useApi'
 import { useForm } from '../lib/useForm'
 import { PastVisit, PatientCard, Reports } from './Patient'
 
+/** The visit first, then the history of its patient. */
+export const visitNeeds = (id) => ({ path: `/appointments/${id}/`, then: (a) => `/patients/${a.patient}/history/` })
+
 /** One consultation: who the patient is, what happened before, and today's notes. */
 export default function Visit() {
   const { id } = useParams()
@@ -35,7 +38,7 @@ function WithHistory({ appointment, onChange }) {
         return (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl font-semibold">{patient.full_name}</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{patient.full_name}</h1>
               <StatusBadge status={appointment.status} />
             </div>
             <PatientCard patient={patient}>

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import { WithPatient } from '../components/PatientRecord'
 import SlotPicker from '../components/SlotPicker'
-import { BackLink, Button, Card, Facts, Field, Loaded, Message } from '../components/ui'
+import { BackLink, Button, Card, Facts, Field, LinkButton, Loaded, Message } from '../components/ui'
 import { api } from '../lib/api'
 import { formatDate, formatMoney, formatTime } from '../lib/format'
 import { useAction } from '../lib/useAction'
@@ -10,18 +11,19 @@ import { useApi } from '../lib/useApi'
 
 export default function Book() {
   const { id } = useParams()
-  const doctor = useApi(`/doctors/${id}/`)
+  const { user } = useAuth()
+  const doctor = useApi(`/doctors/${id}/`, { keep: true })
   return (
     <>
       <BackLink to="/doctors">All doctors</BackLink>
       <Loaded request={doctor}>
         {(d) => (
           <>
-            <h1 className="text-2xl font-semibold">Book {d.name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Book {d.name}</h1>
             <p className="mb-5 text-gray-600">
               {d.specialty} · {d.branch_name || d.clinic_name} · Fee {formatMoney(d.consultation_fee)}
             </p>
-            <WithPatient>{(patient) => <BookForm doctor={d} patient={patient} />}</WithPatient>
+            {user ? <WithPatient>{(patient) => <BookForm doctor={d} patient={patient} />}</WithPatient> : <GuestTimes doctor={d} />}
           </>
         )}
       </Loaded>
@@ -29,8 +31,35 @@ export default function Book() {
   )
 }
 
-export function BookForm({ doctor, patient, forPatient = false }) {
+/** Guests see the free times. Signing in brings them back here with the same time chosen. */
+function GuestTimes({ doctor }) {
   const [slot, setSlot] = useState({})
+  const back = { from: { pathname: `/doctors/${doctor.id}`, state: { slot } } }
+  return (
+    <Card>
+      <SlotPicker doctor={doctor} value={slot} onChange={setSlot} />
+      {slot.start_time && (
+        <div className="mt-5 space-y-4 border-t border-gray-200 pt-5">
+          <h2 className="font-semibold">3. Sign in to book</h2>
+          <p>
+            You chose {formatDate(slot.date)} at {formatTime(slot.start_time)}. This time is yours only after you confirm the booking.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <LinkButton to="/login" state={back}>
+              Sign in
+            </LinkButton>
+            <Link to="/register" state={back} className="font-medium text-teal-700 underline">
+              New patient? Create an account
+            </Link>
+          </div>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+export function BookForm({ doctor, patient, forPatient = false }) {
+  const [slot, setSlot] = useState(useLocation().state?.slot || {})
   const [reason, setReason] = useState('')
   return (
     <Card>

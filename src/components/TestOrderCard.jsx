@@ -16,7 +16,7 @@ const STATUS = {
 /** Tests ordered together. With `onChange` the front desk can also hand over a report or cancel a test. */
 export default function TestOrderCard({ order, onChange }) {
   return (
-    <li className="rounded-lg border border-gray-200 bg-white p-4">
+    <li className="rounded-xl border border-gray-200 bg-white shadow-xs p-4">
       <p className="text-gray-600">
         {formatDateTime(order.created_at)} · {order.branch_name}
         {order.referred_by_name && ` · Sent by ${order.referred_by_name}`}

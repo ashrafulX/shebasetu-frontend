@@ -15,7 +15,7 @@ export default function Bill() {
   const { id } = useParams()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const request = useApi(`/invoices/${id}/`)
+  const request = useApi(`/invoices/${id}/`, { keep: true })
   const [notice, setNotice] = useState(null)
 
   // A 409 means the bill changed meanwhile: keep the server's words and show the new amounts.
@@ -42,7 +42,7 @@ export default function Bill() {
           const version = `${bill.transactions.length}-${bill.total}` // new amounts start the forms again
           return (
             <div className="space-y-5">
-              <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold">
+              <h1 className="flex flex-wrap items-center gap-3 text-2xl font-bold tracking-tight">
                 Bill {bill.number} <BillStatus status={bill.status} />
               </h1>
               <div className="empty:hidden print:hidden">

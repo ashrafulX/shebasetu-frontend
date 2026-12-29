@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { forgetAll } from '../lib/cache'
 import { api, publicApi, setSessionEndHandler, signIn, signOut, tokens } from '../lib/api'
 
 const AuthContext = createContext(null)
@@ -29,6 +30,7 @@ export function AuthProvider({ children }) {
     // Signing in or out in another tab applies here too.
     const onStorage = (event) => {
       if (event.key !== tokens.key && event.key !== null) return
+      if (!tokens.get() || !event.oldValue) forgetAll()
       if (!tokens.get()) setSession({ status: 'out', user: null, ended: 'left' })
       else if (!event.oldValue) load()
     }

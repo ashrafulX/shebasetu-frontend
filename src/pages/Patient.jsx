@@ -26,7 +26,7 @@ export default function Patient() {
       <Loaded request={request}>
         {({ patient, appointments, reports }) => (
           <div className="space-y-6">
-            <h1 className="text-2xl font-semibold">{patient.full_name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{patient.full_name}</h1>
             {state?.created && <Message kind="success">The patient is registered. Patient number {patient.mrn}.</Message>}
             {isDesk(user) ? <DeskCard patient={patient} onSaved={request.reload} /> : <PatientCard patient={patient} />}
             {isDesk(user) ? <DeskOrders patient={patient} /> : <Reports reports={reports} />}
@@ -149,7 +149,7 @@ export function Reports({ reports }) {
     <section>
       <h2 className="mb-3 text-lg font-semibold">Test reports</h2>
       {reports.length ? (
-        <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white px-4">
+        <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white shadow-xs px-4">
           {reports.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <span>
@@ -194,7 +194,7 @@ function Visits({ appointments, patient }) {
 
 export function PastVisit({ visit }) {
   return (
-    <li className="rounded-lg border border-gray-200 bg-white p-4">
+    <li className="rounded-xl border border-gray-200 bg-white shadow-xs p-4">
       <h3 className="font-semibold">
         {formatDate(visit.date)} · {visit.doctor_name}
       </h3>

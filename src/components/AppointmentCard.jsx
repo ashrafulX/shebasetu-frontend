@@ -51,7 +51,7 @@ export function AppointmentSummary({ item, showPatient = false }) {
 /** `to` makes the card open the appointment's own page. */
 export default function AppointmentCard({ item, showPatient, to }) {
   return (
-    <li className="rounded-lg border border-gray-200 bg-white p-4">
+    <li className="rounded-xl border border-gray-200 bg-white shadow-xs p-4">
       <AppointmentSummary item={item} showPatient={showPatient} />
       {to && (
         <Link to={to} className="mt-3 inline-block py-1 font-medium text-teal-700 underline">

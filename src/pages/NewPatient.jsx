@@ -20,7 +20,7 @@ export default function NewPatient() {
   return (
     <>
       <BackLink to="/patients">All patients</BackLink>
-      <h1 className="mb-4 text-2xl font-semibold">Register new patient</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">Register new patient</h1>
       {!found && (
         <Card title="1. Check the mobile number">
           <form onSubmit={check.onSubmit} className="max-w-md space-y-4">

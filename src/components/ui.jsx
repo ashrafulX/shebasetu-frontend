@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 const BUTTON = {
   primary: 'bg-teal-700 text-white hover:bg-teal-800',
   danger: 'bg-red-700 text-white hover:bg-red-800',
+  light: 'bg-teal-200 text-teal-950 hover:bg-teal-100',
   plain: 'border border-gray-300 bg-white text-gray-900 hover:bg-gray-100',
 }
 
@@ -13,7 +14,7 @@ export function Button({ kind = 'primary', busy = false, className = '', childre
       type="button"
       {...props}
       disabled={busy || props.disabled}
-      className={`min-h-11 rounded-md px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-60 ${BUTTON[kind]} ${className}`}
+      className={`min-h-11 rounded-lg px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${BUTTON[kind]} ${className}`}
     >
       {busy ? 'Please wait…' : children}
     </button>
@@ -35,7 +36,7 @@ export function Field({ label, hint, error, optional, type = 'text', ...props })
           type={secret && shown ? 'text' : type}
           aria-invalid={Boolean(error)}
           aria-describedby={error || hint ? `${id}-note` : undefined}
-          className={`min-h-11 w-full rounded-md border bg-white px-3 py-2 ${secret ? 'pr-16' : ''} ${error ? 'border-red-600' : 'border-gray-400'}`}
+          className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 ${secret ? 'pr-16' : ''} ${error ? 'border-red-600' : 'border-gray-400'}`}
           {...props}
         />
         {secret && (
@@ -69,7 +70,7 @@ export function TextArea({ label, hint, error, optional, ...props }) {
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? `${id}-note` : undefined}
-        className={`w-full rounded-md border bg-white px-3 py-2 ${error ? 'border-red-600' : 'border-gray-400'}`}
+        className={`w-full rounded-lg border bg-white px-3 py-2 ${error ? 'border-red-600' : 'border-gray-400'}`}
         {...props}
       />
       {(error || hint) && (
@@ -92,7 +93,7 @@ export function Select({ label, options, error, optional, ...props }) {
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-note` : undefined}
-        className={`min-h-11 w-full rounded-md border bg-white px-3 py-2 ${error ? 'border-red-600' : 'border-gray-400'}`}
+        className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 ${error ? 'border-red-600' : 'border-gray-400'}`}
         {...props}
       >
         {options.map(([value, name]) => (
@@ -125,11 +126,11 @@ export function Facts({ items }) {
 }
 
 export const Empty = ({ children }) => (
-  <p className="rounded-lg border border-gray-200 bg-white p-5 text-gray-600">{children}</p>
+  <p className="rounded-xl border border-gray-200 bg-white shadow-xs p-5 text-gray-600">{children}</p>
 )
 
 export const LinkButton = ({ className = '', ...props }) => (
-  <Link {...props} className={`inline-flex min-h-11 items-center rounded-md px-4 py-2 font-medium ${BUTTON.primary} ${className}`} />
+  <Link {...props} className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2 font-semibold transition-colors ${BUTTON.primary} ${className}`} />
 )
 
 export const BackLink = ({ to, children }) => (
@@ -138,11 +139,16 @@ export const BackLink = ({ to, children }) => (
   </Link>
 )
 
+const MESSAGE = {
+  error: 'border-red-300 bg-red-50 text-red-800',
+  success: 'border-green-300 bg-green-50 text-green-800',
+  info: 'border-teal-300 bg-teal-50 text-teal-900',
+}
+
 export function Message({ kind = 'error', children }) {
   if (!children) return null
-  const look = kind === 'error' ? 'border-red-300 bg-red-50 text-red-800' : 'border-green-300 bg-green-50 text-green-800'
   return (
-    <p role={kind === 'error' ? 'alert' : 'status'} className={`rounded-md border px-3 py-2 ${look}`}>
+    <p role={kind === 'error' ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 ${MESSAGE[kind]}`}>
       {children}
     </p>
   )
@@ -150,7 +156,7 @@ export function Message({ kind = 'error', children }) {
 
 export function Card({ title, action, children }) {
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
+    <section className="rounded-xl border border-gray-200 bg-white shadow-xs p-4 sm:p-5">
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>

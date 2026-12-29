@@ -12,7 +12,7 @@ export default function Reschedule() {
   return (
     <>
       <BackLink to={`/appointments/${id}`}>Back to appointment</BackLink>
-      <h1 className="text-2xl font-semibold">Choose a new time</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Choose a new time</h1>
       <Loaded request={appointment}>{(a) => <NewTime appointment={a} />}</Loaded>
     </>
   )

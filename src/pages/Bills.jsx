@@ -33,7 +33,7 @@ export default function Bills() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{params.get('patient') ? 'Bills of one patient' : 'Bills'}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{params.get('patient') ? 'Bills of one patient' : 'Bills'}</h1>
         {user.role !== 'STAFF' && <LinkButton to="/payments">All payments</LinkButton>}
       </div>
       {params.get('patient') && (
@@ -59,7 +59,7 @@ export default function Bills() {
       </form>
       <PagedList key={params} path={`/invoices/?${params}`} empty="No bill found.">
         {(bill) => (
-          <li key={bill.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4">
+          <li key={bill.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white shadow-xs p-4">
             <div className="space-y-1">
               <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
                 {bill.patient_name} <BillStatus status={bill.status} />

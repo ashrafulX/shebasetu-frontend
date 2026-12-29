@@ -26,7 +26,7 @@ export default function Payments() {
   return (
     <>
       <BackLink to="/bills">Bills</BackLink>
-      <h1 className="mb-4 text-2xl font-semibold">All payments</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">All payments</h1>
       <div className="mb-5 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <Select label="Show" value={filter.type} onChange={set('type')} options={[['', 'All'], ['PAYMENT', 'Received'], ['REFUND', 'Given back']]} />
         <Select label="Paid by" value={filter.method} onChange={set('method')} options={[['', 'All'], ...Object.entries(METHODS)]} />
@@ -39,7 +39,7 @@ export default function Payments() {
       </div>
       <PagedList key={query} path={`/transactions/?${query}`} empty="No payment found.">
         {(t) => (
-          <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4">
+          <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white shadow-xs p-4">
             <div className="space-y-1">
               <h2 className="font-semibold">
                 {t.type === 'REFUND' ? 'Given back to' : 'Received from'} {t.patient_name}

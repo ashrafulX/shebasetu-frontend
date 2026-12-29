@@ -15,7 +15,7 @@ function MyAppointments() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">My appointments</h1>
+        <h1 className="text-2xl font-bold tracking-tight">My appointments</h1>
         <LinkButton to="/doctors">Book a doctor</LinkButton>
       </div>
       <PagedList path="/appointments/" empty="You have no appointments yet.">
@@ -37,7 +37,7 @@ function DeskAppointments() {
   const query = params.toString()
   return (
     <>
-      <h1 className="mb-4 text-2xl font-semibold">Appointments</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">Appointments</h1>
       <form
         className="mb-5 grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]"
         onSubmit={(event) => {

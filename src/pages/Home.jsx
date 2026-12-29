@@ -8,12 +8,12 @@ import { formatDate, formatMoney, today } from '../lib/format'
 import { useApi } from '../lib/useApi'
 
 function Numbers({ path, items }) {
-  const request = useApi(path)
+  const request = useApi(path, { keep: true })
   return <Loaded request={request}>{(data) => <Stats items={items(data)} />}</Loaded>
 }
 
 function PatientHome() {
-  const request = useApi('/appointments/')
+  const request = useApi('/appointments/', { keep: true })
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -37,11 +37,11 @@ function PatientHome() {
 }
 
 function DeskHome() {
-  const waiting = useApi('/appointments/?status=NEEDS_RESCHEDULE')
+  const waiting = useApi('/appointments/?status=NEEDS_RESCHEDULE', { keep: true })
   return (
     <>
       {waiting.data?.count > 0 && (
-        <p className="mb-5 rounded-md border border-amber-300 bg-amber-50 px-3 py-2">
+        <p className="mb-5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
           {waiting.data.count} {waiting.data.count === 1 ? 'appointment needs' : 'appointments need'} a new time because the doctor is away.{' '}
           <Link to="/appointments?status=NEEDS_RESCHEDULE" className="font-medium text-teal-700 underline">
             See them
@@ -111,7 +111,7 @@ export default function Home() {
   const RoleHome = HOMES[user.role]
   return (
     <>
-      <h1 className="text-2xl font-semibold">Hello{user.first_name && `, ${user.first_name}`}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Hello{user.first_name && `, ${user.first_name}`}</h1>
       <p className="mb-6 text-gray-600">{formatDate(today())}</p>
       <RoleHome />
     </>

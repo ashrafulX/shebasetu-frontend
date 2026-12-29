@@ -13,10 +13,10 @@ import { LeaveManager } from './Leave'
 export default function ManageDoctors() {
   return (
     <>
-      <h1 className="mb-4 text-2xl font-semibold">Doctor times</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">Doctor times</h1>
       <PagedList path="/doctors/" empty="No doctors yet.">
         {(doctor) => (
-          <li key={doctor.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4">
+          <li key={doctor.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white shadow-xs p-4">
             <div className="space-y-1">
               <h2 className="text-lg font-semibold">{doctor.name}</h2>
               <Facts
@@ -55,7 +55,7 @@ export function ManageDoctor() {
         {(doctor) => (
           <div className="space-y-6">
             <div>
-              <h1 className="text-2xl font-semibold">{doctor.name}</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{doctor.name}</h1>
               <p className="text-gray-600">
                 {doctor.specialty}
                 {doctor.branch_name && ` · ${doctor.branch_name}`}
@@ -94,7 +94,7 @@ function Session({ session, onDone }) {
   const action = useAction()
   const close = () => setMode(null)
   return (
-    <li className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
+    <li className="space-y-3 rounded-xl border border-gray-200 bg-white shadow-xs p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold">{session.weekday_name}</h3>

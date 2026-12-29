@@ -43,7 +43,7 @@ export function MoneyStats({ finance: { totals, by_method } }) {
 
 export const PeriodTitle = ({ title, period }) => (
   <>
-    <h1 className="text-2xl font-semibold">{title}</h1>
+    <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
     <p className="mb-4 text-gray-600">
       {formatDate(period.from)} to {formatDate(period.to)}
     </p>

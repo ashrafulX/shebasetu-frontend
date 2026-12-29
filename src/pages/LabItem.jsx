@@ -41,7 +41,7 @@ export default function LabItem() {
       <Loaded request={request}>
         {(item) => (
           <div className="space-y-5">
-            <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold">
+            <h1 className="flex flex-wrap items-center gap-3 text-2xl font-bold tracking-tight">
               {item.test_name} <LateBadge item={item} />
             </h1>
             <Message kind={notice?.kind}>{notice?.text}</Message>
@@ -160,7 +160,7 @@ function InProgress({ item, report, send, tech }) {
   return (
     <Card title={sameSample ? 'Correct the results' : 'Write the results'}>
       {sameSample && item.note && (
-        <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2">
+        <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
           <strong>Message from the pathologist:</strong> {plain(item.note)}
         </p>
       )}

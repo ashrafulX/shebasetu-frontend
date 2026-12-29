@@ -1,12 +1,9 @@
-export default function GuestPage({ title, children }) {
+export default function GuestPage({ title, note, children }) {
   return (
-    <main className="mx-auto max-w-md px-4 py-10">
-      <p className="text-2xl font-bold text-teal-700">SebaSetu</p>
-      <p className="mb-6 text-gray-600">Doctor appointments and test reports</p>
-      <div className="rounded-lg border border-gray-200 bg-white p-5">
-        <h1 className="mb-4 text-xl font-semibold">{title}</h1>
-        {children}
-      </div>
-    </main>
+    <div className="mx-auto max-w-md px-4 py-10 sm:py-14">
+      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+      <p className="mt-1 mb-6 text-gray-600">{note}</p>
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:p-6">{children}</div>
+    </div>
   )
 }

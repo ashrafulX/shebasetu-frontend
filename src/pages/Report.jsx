@@ -10,7 +10,7 @@ export default function Report() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const patient = user.role === 'PATIENT'
-  const request = useApi(`/reports/${id}/`)
+  const request = useApi(`/reports/${id}/`, { keep: true })
   return (
     <>
       <div className="print:hidden">
@@ -25,7 +25,7 @@ export default function Report() {
       <Loaded request={request}>
         {(r) => (
           <div className="space-y-5">
-            <h1 className="text-2xl font-semibold">{r.test_name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{r.test_name}</h1>
             {r.under_revision && <Message>The lab is correcting this report. Please wait for the new one before you use it.</Message>}
             <Card>
               <Facts

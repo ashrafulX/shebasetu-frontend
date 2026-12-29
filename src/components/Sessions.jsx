@@ -1,13 +1,15 @@
 import { useAuth } from '../auth/AuthContext'
 import { formatTime } from '../lib/format'
+import { usePrefetch } from '../lib/prefetch'
 import { useApi } from '../lib/useApi'
 import { Empty, Facts, LinkButton, Loaded } from './ui'
 
 /** Today's chamber sessions: a doctor sees their own, the front desk those of its branch. */
 export default function Sessions() {
   const { user } = useAuth()
-  const request = useApi('/queues/', { every: 20000 })
+  const request = useApi('/queues/', { every: 20000, keep: true })
   const mine = (q) => (user.role === 'DOCTOR' ? q.doctor_id === user.doctor_id : !user.branch || !q.branch_id || q.branch_id === user.branch)
+  usePrefetch((request.data || []).filter(mine).map((q) => `/queues/${q.id}/`))
   return (
     <section>
       <h2 className="mb-3 text-lg font-semibold">Today's queues</h2>
@@ -18,7 +20,7 @@ export default function Sessions() {
           return (
             <ul className="space-y-3">
               {shown.map((q) => (
-                <li key={q.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white p-4">
+                <li key={q.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white shadow-xs p-4">
                   <div className="space-y-2">
                     <div>
                       <h3 className="text-lg font-semibold">{q.doctor_name}</h3>

@@ -68,7 +68,7 @@ export default function Profile() {
   const { user } = useAuth()
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">My account</h1>
+      <h1 className="text-2xl font-bold tracking-tight">My account</h1>
       {user.role === 'PATIENT' ? <PatientSection /> : <Details />}
       <Password />
     </div>

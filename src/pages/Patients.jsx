@@ -8,7 +8,7 @@ import { age } from '../lib/format'
 
 export function PatientRow({ patient }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4">
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white shadow-xs p-4">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">{patient.full_name}</h2>
         <Facts items={[['Phone', patient.phone], ['Age', age(patient.date_of_birth)], ['Patient number', patient.mrn]]} />
@@ -27,7 +27,7 @@ export default function Patients() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{isDesk(user) ? 'Patients' : 'My patients'}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{isDesk(user) ? 'Patients' : 'My patients'}</h1>
         {isDesk(user) && <LinkButton to="/patients/new">Register new patient</LinkButton>}
       </div>
       <form

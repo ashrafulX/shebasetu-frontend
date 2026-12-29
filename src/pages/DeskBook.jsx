@@ -18,7 +18,7 @@ export default function DeskBook() {
       <Loaded request={patient}>
         {(p) => (
           <>
-            <h1 className="mb-4 text-2xl font-semibold">Book for {p.full_name}</h1>
+            <h1 className="mb-4 text-2xl font-bold tracking-tight">Book for {p.full_name}</h1>
             <Loaded request={doctors}>
               {(list) => {
                 const sitting = list.filter((d) => d.schedules.length)

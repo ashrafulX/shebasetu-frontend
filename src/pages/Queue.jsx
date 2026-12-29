@@ -5,12 +5,16 @@ import { BackLink, Button, Card, Empty, Facts, LinkButton, Loaded, Message } fro
 import { api } from '../lib/api'
 import { formatTime } from '../lib/format'
 import { useAction } from '../lib/useAction'
+import { usePrefetch } from '../lib/prefetch'
 import { useApi } from '../lib/useApi'
+import { visitNeeds } from './Visit'
 
 export default function Queue() {
   const { id } = useParams()
   const { user } = useAuth()
-  const request = useApi(`/queues/${id}/`, { every: 10000 })
+  const request = useApi(`/queues/${id}/`, { every: 10000, keep: true })
+  const inside = request.data?.appointments.filter((a) => user.role === 'DOCTOR' && a.status === 'IN_CONSULTATION') ?? []
+  usePrefetch(inside.map((a) => visitNeeds(a.id)))
   return (
     <>
       <BackLink to="/">Home</BackLink>
@@ -18,7 +22,7 @@ export default function Queue() {
         {(queue) => (
           <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-semibold">Queue of {queue.doctor_name}</h1>
+              <h1 className="text-2xl font-bold tracking-tight">Queue of {queue.doctor_name}</h1>
               <p className="text-gray-600">
                 Today, {formatTime(queue.start_time)} – {formatTime(queue.end_time)}
                 {queue.room && ` · Room ${queue.room}`}
@@ -29,7 +33,7 @@ export default function Queue() {
               {user.role === 'DOCTOR' && <DoctorNext queue={queue} onChange={request.reload} />}
             </Card>
             {queue.appointments.length ? (
-              <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white px-4">
+              <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white shadow-xs px-4">
                 {queue.appointments.map((a) => (
                   <Row key={a.id} item={a} doctorView={user.role === 'DOCTOR'} onChange={request.reload} />
                 ))}

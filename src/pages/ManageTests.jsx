@@ -16,7 +16,7 @@ export default function ManageTests() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Tests and prices</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Tests and prices</h1>
         <LinkButton to="/manage/tests/new">Add test</LinkButton>
       </div>
       <form
@@ -31,7 +31,7 @@ export default function ManageTests() {
       </form>
       <PagedList key={search} path={`/tests/?${new URLSearchParams({ search })}`} empty="No test found.">
         {(test) => (
-          <li key={test.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4">
+          <li key={test.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white shadow-xs p-4">
             <div className="space-y-1">
               <h2 className="text-lg font-semibold">{test.name}</h2>
               <Facts items={[['Price', formatMoney(test.price)], ['Code', test.code], ['Group', test.category], ['Report in', `${test.turnaround_hours} hours`]]} />
@@ -52,7 +52,7 @@ export function ManageTest() {
   return (
     <>
       <BackLink to="/manage/tests">All tests</BackLink>
-      <h1 className="mb-4 text-2xl font-semibold">{id ? 'Change test' : 'Add test'}</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">{id ? 'Change test' : 'Add test'}</h1>
       {id ? <Existing id={id} /> : <TestForm />}
     </>
   )
