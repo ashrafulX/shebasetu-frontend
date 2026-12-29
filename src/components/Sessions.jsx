@@ -1,0 +1,51 @@
+import { useAuth } from '../auth/AuthContext'
+import { formatTime } from '../lib/format'
+import { useApi } from '../lib/useApi'
+import { Empty, Facts, LinkButton, Loaded } from './ui'
+
+/** Today's chamber sessions: a doctor sees their own, the front desk those of its branch. */
+export default function Sessions() {
+  const { user } = useAuth()
+  const request = useApi('/queues/', { every: 20000 })
+  const mine = (q) => (user.role === 'DOCTOR' ? q.doctor_id === user.doctor_id : !user.branch || !q.branch_id || q.branch_id === user.branch)
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-semibold">Today's queues</h2>
+      <Loaded request={request}>
+        {(queues) => {
+          const shown = queues.filter(mine)
+          if (!shown.length) return <Empty>No doctor sits today.</Empty>
+          return (
+            <ul className="space-y-3">
+              {shown.map((q) => (
+                <li key={q.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white p-4">
+                  <div className="space-y-2">
+                    <div>
+                      <h3 className="text-lg font-semibold">{q.doctor_name}</h3>
+                      <p className="text-gray-600">
+                        {formatTime(q.start_time)} – {formatTime(q.end_time)}
+                        {q.room && ` · Room ${q.room}`}
+                        {q.branch_name && ` · ${q.branch_name}`}
+                      </p>
+                    </div>
+                    <Facts
+                      items={[
+                        ['Now serving', q.now_serving ?? '—'],
+                        ['Waiting', q.waiting_count],
+                        ['Finished', q.completed_count],
+                        ['Total', q.total_count],
+                      ]}
+                    />
+                  </div>
+                  <LinkButton to={`/queue/${q.id}`} aria-label={`Open the queue of ${q.doctor_name}`}>
+                    Open queue
+                  </LinkButton>
+                </li>
+              ))}
+            </ul>
+          )
+        }}
+      </Loaded>
+    </section>
+  )
+}
