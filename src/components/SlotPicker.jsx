@@ -43,27 +43,41 @@ function Times({ doctor, value, onChange }) {
           const free = sessions.flatMap((s) =>
             s.slots.filter((slot) => slot.status === 'available').map((slot) => ({ ...slot, schedule: s.schedule_id })),
           )
+          const own = sessions.flatMap((s) => s.slots.filter((slot) => slot.status === 'own_visit').map((slot) => formatTime(slot.start_time)))
+          const note = own.length > 0 && (
+            <p className="mt-3 text-sm text-gray-600">
+              Not shown: {own.join(', ')}, because you have another appointment then.
+            </p>
+          )
           if (!free.length) {
             const away = sessions.some((s) => s.slots.some((slot) => slot.status === 'doctor_away'))
-            return <Empty>{away ? 'The doctor is away on this day.' : 'No free time is left on this day.'} Please choose another day.</Empty>
+            return (
+              <>
+                <Empty>{away ? 'The doctor is away on this day.' : 'No free time is left on this day.'} Please choose another day.</Empty>
+                {note}
+              </>
+            )
           }
           return (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {free.map((slot) => {
-                const on = value.schedule === slot.schedule && value.start_time === slot.start_time
-                return (
-                  <button
-                    key={`${slot.schedule}-${slot.start_time}`}
-                    type="button"
-                    aria-pressed={on}
-                    className={choice(on)}
-                    onClick={() => onChange({ date: value.date, schedule: slot.schedule, start_time: slot.start_time })}
-                  >
-                    {formatTime(slot.start_time)}
-                  </button>
-                )
-              })}
-            </div>
+            <>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {free.map((slot) => {
+                  const on = value.schedule === slot.schedule && value.start_time === slot.start_time
+                  return (
+                    <button
+                      key={`${slot.schedule}-${slot.start_time}`}
+                      type="button"
+                      aria-pressed={on}
+                      className={choice(on)}
+                      onClick={() => onChange({ date: value.date, schedule: slot.schedule, start_time: slot.start_time })}
+                    >
+                      {formatTime(slot.start_time)}
+                    </button>
+                  )
+                })}
+              </div>
+              {note}
+            </>
           )
         }}
       </Loaded>

@@ -30,6 +30,7 @@ export default function Patient() {
             {state?.created && <Message kind="success">The patient is registered. Patient number {patient.mrn}.</Message>}
             {isDesk(user) ? <DeskCard patient={patient} onSaved={request.reload} /> : <PatientCard patient={patient} />}
             {isDesk(user) ? <DeskOrders patient={patient} /> : <Reports reports={reports} />}
+            {isDesk(user) && <OtherBranches reports={reports} />}
             <Visits appointments={appointments} patient={patient} />
           </div>
         )}
@@ -144,17 +145,24 @@ function DeskOrders({ patient }) {
   )
 }
 
-export function Reports({ reports }) {
+/** The orders above are those of this branch. A patient may ask for an old report at any branch. */
+function OtherBranches({ reports }) {
+  const { user } = useAuth()
+  const others = reports.filter((r) => user.branch && r.branch !== user.branch)
+  return others.length > 0 && <Reports title="Reports from other branches" reports={others} />
+}
+
+export function Reports({ reports, title = 'Test reports' }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold">Test reports</h2>
+      <h2 className="mb-3 text-lg font-semibold">{title}</h2>
       {reports.length ? (
         <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white shadow-xs px-4">
           {reports.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <span>
                 <strong className="font-semibold">{r.test_name}</strong>{' '}
-                <span className="text-gray-600">{formatDateTime(r.released_at)}</span>
+                <span className="text-gray-600">{r.branch_name} · {formatDateTime(r.released_at)}</span>
                 {r.abnormal_count > 0 && <span className="ml-2 font-medium text-red-800">{r.abnormal_count} outside normal</span>}
               </span>
               <Link to={`/reports/${r.id}`} className="py-1 font-medium text-teal-700 underline">

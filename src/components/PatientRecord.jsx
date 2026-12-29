@@ -43,8 +43,8 @@ function NewPatient({ onDone }) {
       ) : (
         <PatientForm
           initial={{ full_name: `${user.first_name} ${user.last_name}`.trim(), phone: user.phone_number, address: user.address }}
-          submit={async (values) => {
-            await api('/patients/', { method: 'POST', body: values })
+          submit={async (values, button) => {
+            await api('/patients/', { method: 'POST', body: { ...values, confirm_new: button === 'new' } })
             onDone()
           }}
           duplicateHelp="You may already have a record here. Ask the front desk for a code, then choose “Yes” above."
